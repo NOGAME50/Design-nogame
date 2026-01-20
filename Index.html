@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prexzy AI Design Studio</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      min-height:100vh;
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(270deg,#ff6a00,#00c6ff,#7f00ff,#ff0080);
+      background-size:800% 800%;
+      animation:bgMove 15s ease infinite;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:#fff;
+    }
+
+    @keyframes bgMove{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    .app{
+      width:95%;
+      max-width:900px;
+      background:rgba(0,0,0,0.45);
+      backdrop-filter:blur(14px);
+      border-radius:24px;
+      padding:25px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.5);
+      animation:fadeUp 1s ease;
+    }
+
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(30px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    h1{
+      text-align:center;
+      font-weight:600;
+      margin-bottom:20px;
+      background:linear-gradient(90deg,#00eaff,#ff9df5,#ffe66d);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation:textGlow 3s infinite alternate;
+    }
+
+    @keyframes textGlow{
+      from{filter:drop-shadow(0 0 5px rgba(255,255,255,.4))}
+      to{filter:drop-shadow(0 0 15px rgba(255,255,255,.9))}
+    }
+
+    .controls{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:15px;
+      margin-bottom:20px;
+    }
+
+    .controls input,.controls select{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:14px;
+      font-size:14px;
+      outline:none;
+    }
+
+    .buttons{
+      display:flex;
+      gap:15px;
+      justify-content:center;
+      margin-bottom:20px;
+    }
+
+    button{
+      padding:14px 26px;
+      border:none;
+      border-radius:999px;
+      font-size:14px;
+      font-weight:600;
+      cursor:pointer;
+      background:linear-gradient(90deg,#00eaff,#7f00ff,#ff0080);
+      background-size:300% 300%;
+      color:#fff;
+      animation:btnMove 3s infinite linear;
+      transition:transform .3s,box-shadow .3s;
+    }
+
+    button:hover{
+      transform:scale(1.08);
+      box-shadow:0 10px 30px rgba(0,0,0,.6);
+    }
+
+    @keyframes btnMove{
+      0%{background-position:0% 50%}
+      100%{background-position:100% 50%}
+    }
+
+    .result{
+      margin-top:20px;
+      text-align:center;
+    }
+
+    .result img{
+      max-width:100%;
+      border-radius:20px;
+      margin-top:15px;
+      box-shadow:0 15px 40px rgba(0,0,0,.7);
+      animation:zoomIn .8s ease;
+    }
+
+    @keyframes zoomIn{
+      from{opacity:0;transform:scale(.8)}
+      to{opacity:1;transform:scale(1)}
+    }
+
+    footer{
+      text-align:center;
+      margin-top:15px;
+      font-size:12px;
+      opacity:.8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <h1>✨ Prexzy AI Design Studio ✨</h1>
+
+    <div class="controls">
+      <input id="prompt" placeholder="Décris le design ou l'image que tu veux…" />
+      <select id="ratio">
+        <option value="1:1">Carré (1:1)</option>
+        <option value="16:9">Paysage (16:9)</option>
+        <option value="9:16">Portrait (9:16)</option>
+      </select>
+    </div>
+
+    <div class="buttons">
+      <button onclick="generateImage()">🎨 Générer Image</button>
+      <button onclick="generatePopArt()">🔥 Pop‑Art Style</button>
+    </div>
+
+    <div class="result" id="result">Aucune image générée</div>
+
+    <footer>Powered by PrexzyVilla AI API</footer>
+  </div>
+
+<script>
+  async function generateImage(){
+    const prompt=document.getElementById('prompt').value;
+    const ratio=document.getElementById('ratio').value;
+    const result=document.getElementById('result');
+
+    if(!prompt){
+      result.innerHTML='⚠️ Veuillez entrer une description';
+      return;
+    }
+
+    result.innerHTML='⏳ Génération en cours…';
+
+    const url=`https://apis.prexzyvilla.site/ai/soragenerate?prompt=${encodeURIComponent(prompt)}&aspectRatio=${ratio}`;
+
+    try{
+      const res=await fetch(url);
+      const data=await res.json();
+      result.innerHTML=`<img src="${data.image || data.url}" />`;
+    }catch(e){
+      result.innerHTML='❌ Erreur lors de la génération';
+    }
+  }
+
+  async function generatePopArt(){
+    const prompt=document.getElementById('prompt').value;
+    const result=document.getElementById('result');
+
+    if(!prompt){
+      result.innerHTML='⚠️ Veuillez entrer une description';
+      return;
+    }
+
+    result.innerHTML='🎭 Création Pop‑Art…';
+
+    const url=`https://apis.prexzyvilla.site/ai/pop-art?prompt=${encodeURIComponent(prompt)}&negative_prompt=blur,low quality`;
+
+    try{
+      const res=await fetch(url);
+      const data=await res.json();
+      result.innerHTML=`<img src="${data.image || data.url}" />`;
+    }catch(e){
+      result.innerHTML='❌ Erreur Pop‑Art';
+    }
+  }
+</script>
+
+</body>
+</html>
